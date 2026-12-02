@@ -119,6 +119,16 @@ test('RoomManager handles join, draw, anti-cheat recovery, privacy, and reset', 
   assert.equal(ownerState.assignments, undefined);
   assert.ok(ownerState.participants.every((p) => typeof p.recoveryCode === 'string'));
 
+  // Non-owners cannot create rooms without the master Owner PIN
+  assert.throws(
+    () => manager.createRoom({ roomCode: 'HACK', ownerPin: '0000', ownerName: 'Intruso' }),
+    (err) => err instanceof DomainError && err.code === 'UNAUTHORIZED_OWNER'
+  );
+  assert.throws(
+    () => manager.createRoom({ roomCode: 'HACK', ownerName: 'Intruso' }),
+    (err) => err instanceof DomainError && err.code === 'UNAUTHORIZED_OWNER'
+  );
+
   // Reset keeping participants
   manager.resetRoom({ roomCode: 'ANGEL', ownerToken: owner.ownerToken, clearParticipants: false });
   const afterReset = manager.getClientState({
@@ -135,10 +145,10 @@ test('Real-time WebSocket broadcasts personalized assignments when Owner draws',
   process.env.ROOMS_STORAGE_PATH = '';
   const { server, roomManager } = require('../server');
 
-  // Ensure clean test room
+  // Ensure clean test room using server's defaultOwnerPin
   const created = roomManager.createRoom({
     roomCode: 'TEST-WS',
-    ownerPin: '4321',
+    ownerPin: roomManager.defaultOwnerPin,
     ownerName: 'Ana',
     participate: true,
   });

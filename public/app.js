@@ -160,7 +160,7 @@
       : '(ANGEL por defecto)';
     ownerRoomInput.placeholder = isCreate ? 'Ej. NAVIDAD (opcional)' : 'ANGEL';
     ownerPinHint.textContent = isCreate
-      ? '(elige tu propio PIN)'
+      ? '(PIN de Owner requerido para crear salas)'
       : '(1234 por defecto en ANGEL)';
     ownerSubmitBtn.textContent = isCreate ? 'Crear sala como Owner' : 'Entrar como Owner';
   }

@@ -183,9 +183,18 @@ class RoomManager {
   }
 
   /**
-   * Creates a new custom room with an Owner PIN and optional Owner participation.
+   * Creates a new custom room (only authorized Owners knowing defaultOwnerPin may create rooms).
    */
-  createRoom({ roomCode, ownerPin, ownerName, participate = true }) {
+  createRoom({ roomCode, ownerPin, roomPin, ownerName, participate = true }) {
+    const authPin = String(ownerPin || '').trim();
+    if (!authPin || !safeEqual(authPin, this.defaultOwnerPin)) {
+      throw new DomainError(
+        'UNAUTHORIZED_OWNER',
+        'Solo un Owner autorizado puede crear nuevas salas. PIN de Owner incorrecto.',
+        403
+      );
+    }
+
     const rawTrimmed = String(roomCode || '').trim();
     const code = rawTrimmed ? normalizeRoomCode(rawTrimmed) : generateRoomCode();
 
@@ -203,8 +212,8 @@ class RoomManager {
       );
     }
 
-    const pin = String(ownerPin || '').trim();
-    if (pin.length < 3 || pin.length > 32) {
+    const finalRoomPin = String(roomPin || authPin).trim();
+    if (finalRoomPin.length < 3 || finalRoomPin.length > 32) {
       throw new DomainError(
         'INVALID_PIN',
         'El PIN de Owner debe tener entre 3 y 32 caracteres.'
@@ -213,7 +222,7 @@ class RoomManager {
 
     const room = {
       code,
-      ownerPin: pin,
+      ownerPin: finalRoomPin,
       ownerToken: crypto.randomUUID(),
       status: 'waiting',
       createdAt: new Date().toISOString(),
