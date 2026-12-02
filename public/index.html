@@ -4,14 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Juego del Ángel — Amigo Secreto en Tiempo Real</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <div class="bg-glow" aria-hidden="true"></div>
-
     <main class="container">
       <header class="hero">
-        <div class="hero-badge">Sorteo en tiempo real</div>
         <h1>Juego del Ángel</h1>
         <p class="hero-subtitle">
           Organiza tu Amigo Secreto entre amigos al instante, privado y sin complicaciones.
@@ -192,83 +195,87 @@
 
         <div id="room-alert" class="alert hidden" role="alert"></div>
 
-        <!-- Estado: Sala de espera / Resultado del sorteo -->
-        <div id="status-card" class="card status-card">
-          <!-- Waiting state -->
-          <div id="waiting-state">
-            <div class="status-icon" aria-hidden="true">⏳</div>
-            <h2>Sala de espera</h2>
-            <p id="waiting-subtitle" class="muted">
-              Esperando a que el organizador inicie el sorteo. Tu pantalla se actualizará sola.
-            </p>
-          </div>
+        <div class="room-grid">
+          <div class="room-primary">
+            <!-- Estado: Sala de espera / Resultado del sorteo -->
+            <div id="status-card" class="card status-card">
+              <!-- Waiting state -->
+              <div id="waiting-state">
+                <div class="status-icon" aria-hidden="true">⏳</div>
+                <h2>Sala de espera</h2>
+                <p id="waiting-subtitle" class="muted">
+                  Esperando a que el organizador inicie el sorteo. Tu pantalla se actualizará sola.
+                </p>
+              </div>
 
-          <!-- Drawn state -->
-          <div id="drawn-state" class="hidden">
-            <div id="assignment-container" class="hidden">
-              <div class="status-icon" aria-hidden="true">🎁</div>
-              <h2>¡El sorteo ya se realizó!</h2>
-              <p class="muted">
-                Mantén tu pantalla cubierta si hay alguien mirando cerca.
-              </p>
+              <!-- Drawn state -->
+              <div id="drawn-state" class="hidden">
+                <div id="assignment-container" class="hidden">
+                  <div class="status-icon" aria-hidden="true">🎁</div>
+                  <h2>¡El sorteo ya se realizó!</h2>
+                  <p class="muted">
+                    Mantén tu pantalla cubierta si hay alguien mirando cerca.
+                  </p>
 
-              <div id="reveal-box" class="reveal-box is-hidden">
-                <span class="reveal-label">Tu Amigo Secreto es</span>
-                <div id="assignment-name" class="assignment-name" aria-live="polite">
-                  ••••••••
+                  <div id="reveal-box" class="reveal-box is-hidden">
+                    <span class="reveal-label">Tu Amigo Secreto es</span>
+                    <div id="assignment-name" class="assignment-name" aria-live="polite">
+                      ••••••••
+                    </div>
+                    <button type="button" id="toggle-reveal-btn" class="btn btn-accent">
+                      Mostrar resultado
+                    </button>
+                  </div>
                 </div>
-                <button type="button" id="toggle-reveal-btn" class="btn btn-accent">
-                  Mostrar resultado
-                </button>
+
+                <div id="spectator-drawn-msg" class="hidden">
+                  <div class="status-icon" aria-hidden="true">✅</div>
+                  <h2>Sorteo completado</h2>
+                  <p class="muted">
+                    Cada participante ya recibió su asignación privada en su pantalla.
+                  </p>
+                </div>
               </div>
             </div>
 
-            <div id="spectator-drawn-msg" class="hidden">
-              <div class="status-icon" aria-hidden="true">✅</div>
-              <h2>Sorteo completado</h2>
-              <p class="muted">
-                Cada participante ya recibió su asignación privada en su pantalla.
+            <!-- Panel del Owner -->
+            <div id="owner-panel" class="card owner-panel hidden">
+              <div class="section-header">
+                <div>
+                  <span class="badge badge-owner">Panel del Owner</span>
+                  <h3>Control del sorteo</h3>
+                </div>
+              </div>
+
+              <p id="owner-hint" class="owner-hint"></p>
+
+              <div class="owner-actions">
+                <button type="button" id="draw-btn" class="btn btn-primary">
+                  Sortear ahora
+                </button>
+                <button type="button" id="reset-draw-btn" class="btn btn-secondary hidden">
+                  Reiniciar sorteo (mantener lista)
+                </button>
+                <button type="button" id="reset-all-btn" class="btn btn-danger-outline">
+                  Vaciar y reiniciar sala
+                </button>
+              </div>
+
+              <p class="privacy-note">
+                Privacidad estricta: nadie (ni siquiera el Owner) puede ver las asignaciones de los demás.
               </p>
             </div>
           </div>
-        </div>
 
-        <!-- Panel del Owner -->
-        <div id="owner-panel" class="card owner-panel hidden">
-          <div class="section-header">
-            <div>
-              <span class="badge badge-owner">Panel del Owner</span>
-              <h3>Control del sorteo</h3>
+          <!-- Lista de participantes -->
+          <aside class="card participants-card">
+            <div class="section-header">
+              <h3>Participantes (<span id="participant-count">0</span>)</h3>
+              <span id="room-phase-pill" class="badge badge-phase">Esperando</span>
             </div>
-          </div>
 
-          <p id="owner-hint" class="owner-hint"></p>
-
-          <div class="owner-actions">
-            <button type="button" id="draw-btn" class="btn btn-primary">
-              Sortear ahora
-            </button>
-            <button type="button" id="reset-draw-btn" class="btn btn-secondary hidden">
-              Reiniciar sorteo (mantener lista)
-            </button>
-            <button type="button" id="reset-all-btn" class="btn btn-danger-outline">
-              Vaciar y reiniciar sala
-            </button>
-          </div>
-
-          <p class="privacy-note">
-            Privacidad estricta: nadie (ni siquiera el Owner) puede ver las asignaciones de los demás.
-          </p>
-        </div>
-
-        <!-- Lista de participantes -->
-        <div class="card">
-          <div class="section-header">
-            <h3>Participantes (<span id="participant-count">0</span>)</h3>
-            <span id="room-phase-pill" class="badge badge-phase">Esperando</span>
-          </div>
-
-          <ul id="participants-list" class="participants-list"></ul>
+            <ul id="participants-list" class="participants-list"></ul>
+          </aside>
         </div>
       </section>
     </main>
