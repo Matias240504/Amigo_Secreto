@@ -87,13 +87,15 @@
     }
   }
 
-  function saveRoomCredentials(roomCode, { sessionToken, ownerToken }) {
+  function saveRoomCredentials(roomCode, { sessionToken, ownerToken, participantName }) {
     const store = loadStore();
     const prev = store.rooms[roomCode] || {};
     store.activeRoom = roomCode;
     store.rooms[roomCode] = {
       sessionToken: sessionToken !== undefined ? sessionToken : prev.sessionToken || null,
       ownerToken: ownerToken !== undefined ? ownerToken : prev.ownerToken || null,
+      participantName:
+        participantName !== undefined ? participantName : prev.participantName || null,
     };
     saveStore(store);
   }
@@ -161,7 +163,7 @@
     ownerRoomInput.placeholder = isCreate ? 'Ej. NAVIDAD (opcional)' : 'ANGEL';
     ownerPinHint.textContent = isCreate
       ? '(PIN de Owner requerido para crear salas)'
-      : '(1234 por defecto en ANGEL)';
+      : '(clave de organizador)';
     ownerSubmitBtn.textContent = isCreate ? 'Crear sala como Owner' : 'Entrar como Owner';
   }
 
@@ -445,16 +447,22 @@
     const store = loadStore();
     const normalizedRoom = (roomCode || 'ANGEL').toUpperCase();
     const savedCreds = store.rooms[normalizedRoom] || {};
+    const sameSavedName =
+      savedCreds.participantName &&
+      savedCreds.participantName.trim().toLowerCase() === name.toLowerCase();
 
     try {
       const data = await apiPost('/api/rooms/join', {
         roomCode,
         name,
-        sessionToken: savedCreds.sessionToken,
+        sessionToken: sameSavedName ? savedCreds.sessionToken : null,
         recoveryCode,
       });
 
-      saveRoomCredentials(data.roomCode, { sessionToken: data.sessionToken });
+      saveRoomCredentials(data.roomCode, {
+        sessionToken: data.sessionToken,
+        participantName: data.participant?.name || name,
+      });
       enterRoomView(data.roomCode);
       if (data.recovered) {
         showToast('Sesión recuperada correctamente.');
@@ -500,6 +508,7 @@
       saveRoomCredentials(data.roomCode, {
         ownerToken: data.ownerToken,
         sessionToken: data.sessionToken,
+        participantName: data.participant?.name || null,
       });
       enterRoomView(data.roomCode);
       showToast(mode === 'create' ? `Sala ${data.roomCode} creada.` : 'Sesión de Owner iniciada.');

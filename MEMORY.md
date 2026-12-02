@@ -24,11 +24,15 @@ Registro del estado actual, decisiones técnicas y pendientes del proyecto **Jue
    - `AGENTS.md`: Reglas, comandos e invariantes críticos para agentes.
    - `test/draw.test.js`: 4 pruebas (validaciones de `generateDerangement`, flujo completo y privacidad en `RoomManager`, restricción de creación de salas a no-Owners, e integración HTTP + WebSocket en tiempo real). **Última ejecución:** `npm test` → 4/4 pasaron.
 
-## Pendientes detectados en la auditoría visual/funcional
+## Correcciones aplicadas tras la auditoría visual/funcional
 
-En la auditoría en vivo sobre `http://localhost:3005` (0 errores de consola) se identificaron 4 mejoras pendientes por aplicar:
+Tras la auditoría en vivo (`http://localhost:3005`, 0 errores de consola), se aplicaron y verificaron las 4 correcciones:
 
-1. **[Crítico] Layout tablet/escritorio estrecho (`~780–900px`):** En `.room-grid` de 2 columnas, la tarjeta `Participantes` queda muy angosta y comprime el nombre del participante cuando conviven avatar, nombre, tag `Tú`, código de respaldo, estado de conexión y botón `×`. *Solución sugerida:* subir el breakpoint de 2 columnas a `900px` o permitir `flex-wrap` en `.participant-item`.
-2. **[Medio] Toast solapado:** El `.toast` inferior centrado (`bottom: 22px`) se superpone sobre botones del Panel del Owner. *Solución sugerida:* moverlo a esquina superior derecha con `pointer-events: none`.
-3. **[Medio] Cambio de usuario tras pulsar `Salir`:** En `public/app.js`, al enviar `join-form` tras pulsar `Salir`, se sigue enviando `savedCreds.sessionToken` aunque el usuario escriba un nombre diferente, recuperando la sesión anterior. *Solución sugerida:* enviar `sessionToken` solo en recarga automática o cuando el nombre coincida.
-4. **[Bajo] Pulido visual y discreción del PIN:** Centrar `#auth-view` en escritorio, ajustar el estilo del radio no seleccionado en `.pill-option`, y evaluar ocultar la pista del PIN por defecto (`1234 por defecto en ANGEL`) en la UI.
+1. **[Crítico] Layout tablet/escritorio estrecho (`public/styles.css`):** Se subió el breakpoint de 2 columnas de `.room-grid` a `@media (min-width: 920px)` (sidebar mínimo `290px`) y se habilitó `flex-wrap: wrap` + `flex: 1 1 130px` en `.participant-item` / `.participant-main` para que los nombres nunca se compriman.
+2. **[Medio] Toast sin solapamiento (`public/styles.css`):** Se movió `.toast` a la esquina superior derecha (`top: 20px; right: 20px`) con `pointer-events: none` (y ancho adaptado en móvil `<= 520px`) para que no tape los botones del Panel del Owner.
+3. **[Medio] Cambio de usuario tras pulsar `Salir` (`public/app.js`):** `saveRoomCredentials` ahora guarda `participantName`; al enviar `join-form`, `sessionToken` solo se reutiliza si el nombre ingresado coincide con el último guardado en esa sala, evitando recuperar silenciosamente al usuario anterior en dispositivos compartidos.
+4. **[Bajo] Pulido visual y discreción del PIN (`public/styles.css`, `public/index.html`, `public/app.js`):** Se centró `#auth-view` y `.hero` en la pantalla de ingreso usando `body:has(#auth-view:not(.hidden))`, se estilizó `.pill-option input` con círculo hueco personalizado para radios no seleccionados, y se reemplazó el hint del PIN por defecto (`1234 por defecto en ANGEL`) por `(clave de organizador)`.
+
+## Pendientes actuales
+
+- Sin pendientes bloqueantes. Todas las pruebas (`node --check public/app.js` y `npm test`: 4/4) pasan tras los últimos cambios.
