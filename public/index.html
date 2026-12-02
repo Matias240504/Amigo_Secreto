@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Juego del Ángel — Amigo Secreto en Tiempo Real</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="bg-glow" aria-hidden="true"></div>
+
+    <main class="container">
+      <header class="hero">
+        <div class="hero-badge">Sorteo en tiempo real</div>
+        <h1>Juego del Ángel</h1>
+        <p class="hero-subtitle">
+          Organiza tu Amigo Secreto entre amigos al instante, privado y sin complicaciones.
+        </p>
+      </header>
+
+      <!-- Vista de ingreso / autenticación -->
+      <section id="auth-view" class="card">
+        <div class="tabs" role="tablist" aria-label="Modo de acceso">
+          <button
+            type="button"
+            class="tab-btn active"
+            data-tab="player"
+            role="tab"
+            aria-selected="true"
+          >
+            Unirme a la sala
+          </button>
+          <button
+            type="button"
+            class="tab-btn"
+            data-tab="owner"
+            role="tab"
+            aria-selected="false"
+          >
+            Soy el Owner
+          </button>
+        </div>
+
+        <div id="auth-alert" class="alert hidden" role="alert"></div>
+
+        <!-- Formulario Jugador -->
+        <form id="join-form" class="form-stack">
+          <div class="field">
+            <label for="join-name">Tu nombre</label>
+            <input
+              id="join-name"
+              type="text"
+              maxlength="30"
+              placeholder="Ej. Matías"
+              autocomplete="name"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="join-room">
+              Código de sala <span class="label-hint">(opcional)</span>
+            </label>
+            <input
+              id="join-room"
+              type="text"
+              maxlength="20"
+              placeholder="ANGEL (sala principal)"
+              autocomplete="off"
+            />
+          </div>
+
+          <div id="join-recovery-group" class="field hidden">
+            <label for="join-recovery">
+              Código de recuperación <span class="label-hint">(4 caracteres)</span>
+            </label>
+            <input
+              id="join-recovery"
+              type="text"
+              maxlength="4"
+              placeholder="Ej. K7P2"
+              autocomplete="off"
+            />
+            <small class="field-help">
+              Solo necesario si el sorteo ya ocurrió y entraste desde otro navegador o dispositivo.
+            </small>
+          </div>
+
+          <button type="button" id="toggle-recovery-btn" class="link-btn">
+            ¿Ya entraste antes desde otro dispositivo? Ingresar código de recuperación
+          </button>
+
+          <button type="submit" class="btn btn-primary btn-full" id="join-submit-btn">
+            Entrar a la sala
+          </button>
+        </form>
+
+        <!-- Formulario Owner -->
+        <form id="owner-form" class="form-stack hidden">
+          <div class="mode-pills">
+            <label class="pill-option">
+              <input type="radio" name="owner-action" value="login" checked />
+              <span>Entrar a sala existente</span>
+            </label>
+            <label class="pill-option">
+              <input type="radio" name="owner-action" value="create" />
+              <span>Crear sala nueva</span>
+            </label>
+          </div>
+
+          <div class="field">
+            <label for="owner-room">
+              Código de sala
+              <span id="owner-room-hint" class="label-hint">(ANGEL por defecto)</span>
+            </label>
+            <input
+              id="owner-room"
+              type="text"
+              maxlength="20"
+              placeholder="ANGEL"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="field">
+            <label for="owner-pin">
+              PIN de Owner
+              <span id="owner-pin-hint" class="label-hint">(1234 por defecto en ANGEL)</span>
+            </label>
+            <input
+              id="owner-pin"
+              type="password"
+              maxlength="32"
+              placeholder="Mínimo 3 caracteres"
+              required
+            />
+          </div>
+
+          <label class="checkbox-row">
+            <input id="owner-participate" type="checkbox" checked />
+            <span>También quiero participar en el sorteo</span>
+          </label>
+
+          <div id="owner-name-group" class="field">
+            <label for="owner-name">Tu nombre en el sorteo</label>
+            <input
+              id="owner-name"
+              type="text"
+              maxlength="30"
+              placeholder="Ej. Matías"
+              autocomplete="name"
+            />
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full" id="owner-submit-btn">
+            Entrar como Owner
+          </button>
+        </form>
+      </section>
+
+      <!-- Vista de Sala Activa -->
+      <section id="room-view" class="hidden">
+        <div class="card room-header-card">
+          <div class="room-top-bar">
+            <div class="room-badges">
+              <span class="badge badge-room">
+                Sala: <strong id="display-room-code">ANGEL</strong>
+              </span>
+              <span id="ws-status-badge" class="badge badge-status">
+                <span class="dot"></span>
+                <span id="ws-status-text">Conectando...</span>
+              </span>
+            </div>
+
+            <div class="room-top-actions">
+              <button type="button" id="copy-link-btn" class="btn btn-ghost btn-sm">
+                Copiar enlace
+              </button>
+              <button type="button" id="leave-room-btn" class="btn btn-ghost btn-sm">
+                Salir
+              </button>
+            </div>
+          </div>
+
+          <div id="me-banner" class="me-banner hidden">
+            <div>
+              <span class="me-greeting">Hola, <strong id="me-name"></strong></span>
+              <span class="me-sub">Tu código de respaldo: <code id="me-recovery-code"></code></span>
+            </div>
+          </div>
+        </div>
+
+        <div id="room-alert" class="alert hidden" role="alert"></div>
+
+        <!-- Estado: Sala de espera / Resultado del sorteo -->
+        <div id="status-card" class="card status-card">
+          <!-- Waiting state -->
+          <div id="waiting-state">
+            <div class="status-icon" aria-hidden="true">⏳</div>
+            <h2>Sala de espera</h2>
+            <p id="waiting-subtitle" class="muted">
+              Esperando a que el organizador inicie el sorteo. Tu pantalla se actualizará sola.
+            </p>
+          </div>
+
+          <!-- Drawn state -->
+          <div id="drawn-state" class="hidden">
+            <div id="assignment-container" class="hidden">
+              <div class="status-icon" aria-hidden="true">🎁</div>
+              <h2>¡El sorteo ya se realizó!</h2>
+              <p class="muted">
+                Mantén tu pantalla cubierta si hay alguien mirando cerca.
+              </p>
+
+              <div id="reveal-box" class="reveal-box is-hidden">
+                <span class="reveal-label">Tu Amigo Secreto es</span>
+                <div id="assignment-name" class="assignment-name" aria-live="polite">
+                  ••••••••
+                </div>
+                <button type="button" id="toggle-reveal-btn" class="btn btn-accent">
+                  Mostrar resultado
+                </button>
+              </div>
+            </div>
+
+            <div id="spectator-drawn-msg" class="hidden">
+              <div class="status-icon" aria-hidden="true">✅</div>
+              <h2>Sorteo completado</h2>
+              <p class="muted">
+                Cada participante ya recibió su asignación privada en su pantalla.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel del Owner -->
+        <div id="owner-panel" class="card owner-panel hidden">
+          <div class="section-header">
+            <div>
+              <span class="badge badge-owner">Panel del Owner</span>
+              <h3>Control del sorteo</h3>
+            </div>
+          </div>
+
+          <p id="owner-hint" class="owner-hint"></p>
+
+          <div class="owner-actions">
+            <button type="button" id="draw-btn" class="btn btn-primary">
+              Sortear ahora
+            </button>
+            <button type="button" id="reset-draw-btn" class="btn btn-secondary hidden">
+              Reiniciar sorteo (mantener lista)
+            </button>
+            <button type="button" id="reset-all-btn" class="btn btn-danger-outline">
+              Vaciar y reiniciar sala
+            </button>
+          </div>
+
+          <p class="privacy-note">
+            Privacidad estricta: nadie (ni siquiera el Owner) puede ver las asignaciones de los demás.
+          </p>
+        </div>
+
+        <!-- Lista de participantes -->
+        <div class="card">
+          <div class="section-header">
+            <h3>Participantes (<span id="participant-count">0</span>)</h3>
+            <span id="room-phase-pill" class="badge badge-phase">Esperando</span>
+          </div>
+
+          <ul id="participants-list" class="participants-list"></ul>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
